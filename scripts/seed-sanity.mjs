@@ -1,6 +1,7 @@
 /**
  * Script de importação dos dados iniciais para o Sanity Studio.
  * Execute com: npm run seed
+ * Só cria o que falta: rodar de novo não desfaz o que a equipe editou no painel.
  */
 import { createClient } from "@sanity/client";
 import { existsSync } from "fs";
@@ -20,13 +21,13 @@ const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
 const token = process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_AUTH_TOKEN;
 
 if (!projectId) {
-  console.error("❌ Erro: NEXT_PUBLIC_SANITY_PROJECT_ID não encontrado no .env.local.");
+  console.error("Erro: NEXT_PUBLIC_SANITY_PROJECT_ID não encontrado no .env.local.");
   process.exit(1);
 }
 
 if (!token) {
-  console.error("❌ Erro: SANITY_API_WRITE_TOKEN não encontrado no .env.local.");
-  console.error("👉 Crie um token com permissão 'Editor' em sanity.io/manage → API → Tokens e cole em SANITY_API_WRITE_TOKEN no .env.local.");
+  console.error("Erro: SANITY_API_WRITE_TOKEN não encontrado no .env.local.");
+  console.error("Crie um token com permissão 'Editor' em sanity.io/manage → API → Tokens e cole em SANITY_API_WRITE_TOKEN no .env.local.");
   process.exit(1);
 }
 
@@ -39,11 +40,11 @@ const client = createClient({
 });
 
 async function seed() {
-  console.log(`\n🚀 Conectando ao Sanity (Projeto: ${projectId}, Dataset: ${dataset})...\n`);
+  console.log(`\nConectando ao Sanity (Projeto: ${projectId}, Dataset: ${dataset})...\n`);
 
   // 1. Configurações gerais
-  console.log("📝 Criando Configurações Gerais (siteSettings)...");
-  await client.createOrReplace({
+  console.log("Criando Configurações Gerais (siteSettings)...");
+  await client.createIfNotExists({
     _id: "siteSettings",
     _type: "siteSettings",
     siteName: "LabHO | Laboratório de História Oral",
@@ -56,8 +57,8 @@ async function seed() {
   });
 
   // 2. Página Inicial
-  console.log("🏠 Criando Página Inicial (homePage)...");
-  await client.createOrReplace({
+  console.log("Criando Página Inicial (homePage)...");
+  await client.createIfNotExists({
     _id: "homePage",
     _type: "homePage",
     heroLines: ["Laboratório de", "História Oral"],
@@ -74,8 +75,8 @@ async function seed() {
   });
 
   // 3. Página Sobre
-  console.log("ℹ️ Criando Página Sobre (sobrePage)...");
-  await client.createOrReplace({
+  console.log("Criando Página Sobre (sobrePage)...");
+  await client.createIfNotExists({
     _id: "sobrePage",
     _type: "sobrePage",
     title: "Quem somos",
@@ -85,8 +86,8 @@ async function seed() {
   });
 
   // 4. Página Contato
-  console.log("✉️ Criando Página Contato (contatoPage)...");
-  await client.createOrReplace({
+  console.log("Criando Página Contato (contatoPage)...");
+  await client.createIfNotExists({
     _id: "contatoPage",
     _type: "contatoPage",
     title: "Vamos *conversar*",
@@ -95,8 +96,8 @@ async function seed() {
   });
 
   // 5. Projetos
-  console.log("📂 Criando Projetos do Acervo...");
-  const proj1 = await client.createOrReplace({
+  console.log("Criando Projetos do Acervo...");
+  const proj1 = await client.createIfNotExists({
     _id: "proj-memorias-negras-e-indigenas",
     _type: "projeto",
     title: "Memórias negras e indígenas da Zona da Mata",
@@ -106,7 +107,7 @@ async function seed() {
     order: 1,
   });
 
-  const proj2 = await client.createOrReplace({
+  const proj2 = await client.createIfNotExists({
     _id: "proj-trajetorias-institucionais",
     _type: "projeto",
     title: "Trajetórias institucionais na UFV",
@@ -117,7 +118,7 @@ async function seed() {
   });
 
   // 6. Entrevistas
-  console.log("🎙️ Criando Entrevistas...");
+  console.log("Criando Entrevistas...");
   const entrevistas = [
     {
       id: "ent-ana-lucia-ferreira",
@@ -193,7 +194,7 @@ async function seed() {
 
   for (const ent of entrevistas) {
     const primeiro = ent.nome.split(" ")[0];
-    await client.createOrReplace({
+    await client.createIfNotExists({
       _id: ent.id,
       _type: "entrevista",
       title: ent.nome,
@@ -213,7 +214,7 @@ async function seed() {
   }
 
   // 7. Eventos
-  console.log("📅 Criando Eventos...");
+  console.log("Criando Eventos...");
   const eventos = [
     {
       id: "ev-seminario-memoria-oralidade",
@@ -250,7 +251,7 @@ async function seed() {
   ];
 
   for (const ev of eventos) {
-    await client.createOrReplace({
+    await client.createIfNotExists({
       _id: ev.id,
       _type: "evento",
       title: ev.title,
@@ -265,7 +266,7 @@ async function seed() {
   }
 
   // 8. Produções
-  console.log("🎬 Criando Produções...");
+  console.log("Criando Produções...");
   const producoes = [
     {
       id: "prod-serie-vozes-da-mata",
@@ -294,7 +295,7 @@ async function seed() {
   ];
 
   for (const prod of producoes) {
-    await client.createOrReplace({
+    await client.createIfNotExists({
       _id: prod.id,
       _type: "producao",
       title: prod.title,
@@ -305,10 +306,10 @@ async function seed() {
     });
   }
 
-  console.log("\n✅ Importação concluída com sucesso no Sanity! 🎉");
+  console.log("\nImportação concluída com sucesso no Sanity!");
 }
 
 seed().catch((err) => {
-  console.error("\n❌ Falha na importação:", err);
+  console.error("\nFalha na importação:", err);
   process.exit(1);
 });

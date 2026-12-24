@@ -4,12 +4,7 @@ import type { Boneco } from "@/lib/boneco";
 
 import {
   contatoPageFixture,
-  entrevistasFixture,
-  eventosFixture,
-  fixtureSource,
   homePageFixture,
-  producoesFixture,
-  projetosFixture,
   siteSettingsFixture,
   sobrePageFixture,
 } from "./fixtures";
@@ -81,6 +76,8 @@ const IMAGEM_PROJ = /* groq */ `
   }
 `;
 
+// Só os textos institucionais caem no exemplo local. Entrevista, evento, projeto e produção
+// de exemplo são fictícios e não podem aparecer no site real como se fossem do acervo.
 export const sanitySource: ContentSource = {
   async getSiteSettings() {
     const data = await buscar<SiteSettings | null>(
@@ -162,7 +159,7 @@ export const sanitySource: ContentSource = {
         "order": coalesce(order, 1)
       }`,
     );
-    return list.length > 0 ? list : projetosFixture;
+    return list;
   },
 
   async getProjetoBySlug(slug: string) {
@@ -179,9 +176,7 @@ export const sanitySource: ContentSource = {
       }`,
       { slug },
     );
-    if (!projeto) {
-      return fixtureSource.getProjetoBySlug(slug);
-    }
+    if (!projeto) return null;
 
     const entrevistas = await buscar<Entrevista[]>(
       /* groq */ `*[_type == "entrevista" && projeto._ref == $projetoId && defined(slug.current)] | order(title asc){
@@ -221,7 +216,7 @@ export const sanitySource: ContentSource = {
         "gallery": coalesce(gallery[]{ "caption": caption, "image": image${IMAGEM_PROJ} }, [])
       }`,
     );
-    return list.length > 0 ? list : entrevistasFixture;
+    return list;
   },
 
   async getEntrevistaBySlug(slug: string) {
@@ -242,7 +237,7 @@ export const sanitySource: ContentSource = {
       }`,
       { slug },
     );
-    return item ?? fixtureSource.getEntrevistaBySlug(slug);
+    return item;
   },
 
   async getVozesDestaque(): Promise<VozDestaque[]> {
@@ -272,15 +267,12 @@ export const sanitySource: ContentSource = {
     const escolhidas = (res?.escolhidas ?? []).filter(valido);
     const list = escolhidas.length >= 2 ? escolhidas : (res?.padrao ?? []).filter(valido);
 
-    if (list.length > 0) {
-      return list.map((item) => ({
-        q: item.destaque,
-        by: `${item.title}${item.projetoTitle ? ` · ${item.projetoTitle}` : ""}`,
-        url: `/entrevista/${item.slug}`,
-        boneco: item.boneco ?? null,
-      }));
-    }
-    return fixtureSource.getVozesDestaque();
+    return list.map((item) => ({
+      q: item.destaque,
+      by: `${item.title}${item.projetoTitle ? ` · ${item.projetoTitle}` : ""}`,
+      url: `/entrevista/${item.slug}`,
+      boneco: item.boneco ?? null,
+    }));
   },
 
   async getEventos() {
@@ -299,7 +291,7 @@ export const sanitySource: ContentSource = {
         "gallery": coalesce(gallery[]{ "caption": caption, "image": image${IMAGEM_PROJ} }, [])
       }`,
     );
-    return list.length > 0 ? list : eventosFixture;
+    return list;
   },
 
   async getEventoBySlug(slug: string) {
@@ -319,7 +311,7 @@ export const sanitySource: ContentSource = {
       }`,
       { slug },
     );
-    return item ?? fixtureSource.getEventoBySlug(slug);
+    return item;
   },
 
   async getProximoEvento() {
@@ -338,7 +330,7 @@ export const sanitySource: ContentSource = {
         "gallery": coalesce(gallery[]{ "caption": caption, "image": image${IMAGEM_PROJ} }, [])
       }`,
     );
-    return item ?? fixtureSource.getProximoEvento();
+    return item;
   },
 
   async getProducoes() {
@@ -353,6 +345,6 @@ export const sanitySource: ContentSource = {
         "order": coalesce(order, 1)
       }`,
     );
-    return list.length > 0 ? list : producoesFixture;
+    return list;
   },
 };
