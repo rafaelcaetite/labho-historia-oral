@@ -2,14 +2,14 @@
   "name": "labho-historia-oral",
   "version": "2.0.0",
   "private": true,
-  "description": "Laboratório de História Oral (DHI/UFV) — Site editável via Sanity Studio",
+  "description": "Laboratório de História Oral (DHI/UFV): site editável via Sanity Studio",
   "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "node scripts/boneco.test.mjs",
     "seed": "node scripts/seed-sanity.mjs",
     "deploy": "vercel --prod"
   },
